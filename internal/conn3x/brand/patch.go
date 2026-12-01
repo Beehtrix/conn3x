@@ -72,6 +72,17 @@ func DiagnosticFromJSON(diag *jsonentities.Diagnostic, color *colorstring.Colori
 		{`beforeLines := strings.Split(beforeString.String, "\n")`, "beforeLines := beforeString.conn3xLines()"},
 		{`afterLines := strings.Split(afterString.String, "\n")`, "afterLines := afterString.conn3xLines()"},
 	},
+	// An in-place update otherwise prints every write-only argument,
+	// even ones the step never set, as "~ validate = (write-only
+	// attribute)". Hide those null-vs-null lines (#1379).
+	"internal/command/jsonformat/differ/block.go": {
+		{"import (", "import (\n\t\"github.com/opentofu/opentofu/internal/conn3x/plandiff\""},
+		{"\treturn &childChange\n}", `	if attrSchema.WriteOnly && !plandiff.ShowWriteOnly(currentAction, attrChange.Before, attrChange.After, attrChange.ReplacePaths.Matches()) {
+		return nil
+	}
+	return &childChange
+}`},
+	},
 }
 
 // patch applies patches, starting from each file's branded copy when there
