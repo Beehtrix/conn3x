@@ -94,7 +94,7 @@ func DiagnosticFromJSON(diag *jsonentities.Diagnostic, color *colorstring.Colori
 		if childChange == nil {
 			continue
 		}
-		if !plandiff.ShowWriteOnly(current, attrChange.Before, attrChange.After, attrChange.ReplacePaths.Matches() || change.ReplacePaths.Matches()) {
+		if !plandiff.ShowWriteOnly(current, attrChange.Before, attrChange.After, attrChange.ReplacePaths.Matches() || change.ReplacePaths.MatchesPartial()) {
 			continue
 		}
 		current = collections.CompareActions(current, childChange.Action)

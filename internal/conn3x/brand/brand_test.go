@@ -243,7 +243,7 @@ func TestGenerateHidesUnsetWriteOnlyOnUpdate(t *testing.T) {
 	got := generateFrom(t, "internal/command/jsonformat/differ/block.go")
 	src := got["internal/command/jsonformat/differ/block.go"]
 	for _, want := range []string{
-		`plandiff.ShowWriteOnly(current, attrChange.Before, attrChange.After, attrChange.ReplacePaths.Matches() || change.ReplacePaths.Matches())`,
+		`plandiff.ShowWriteOnly(current, attrChange.Before, attrChange.After, attrChange.ReplacePaths.Matches() || change.ReplacePaths.MatchesPartial())`,
 		`"github.com/opentofu/opentofu/internal/conn3x/plandiff"`,
 	} {
 		if !strings.Contains(src, want) {
