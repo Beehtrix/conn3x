@@ -74,14 +74,32 @@ func DiagnosticFromJSON(diag *jsonentities.Diagnostic, color *colorstring.Colori
 	},
 	// An in-place update otherwise prints every write-only argument,
 	// even ones the step never set, as "~ validate = (write-only
-	// attribute)". Hide those null-vs-null lines (#1379).
+	// attribute)". Hide those null-vs-null lines on an in-place update
+	// only; a resource replacement still shows them (#1379).
 	"internal/command/jsonformat/differ/block.go": {
 		{"import (", "import (\n\t\"github.com/opentofu/opentofu/internal/conn3x/plandiff\""},
-		{"\treturn &childChange\n}", `	if attrSchema.WriteOnly && !plandiff.ShowWriteOnly(currentAction, attrChange.Before, attrChange.After, attrChange.ReplacePaths.Matches()) {
-		return nil
-	}
-	return &childChange
-}`},
+		{`	for _, key := range writeOnlyAttributes {
+		attr := block.Attributes[key]
+		attrChange := blockValue.GetChild(key)
+		childChange := diffChildAttribute(attrChange, attr, current)
+		if childChange == nil {
+			continue
+		}
+		current = collections.CompareActions(current, childChange.Action)
+		attributes[key] = *childChange
+	}`, `	for _, key := range writeOnlyAttributes {
+		attr := block.Attributes[key]
+		attrChange := blockValue.GetChild(key)
+		childChange := diffChildAttribute(attrChange, attr, current)
+		if childChange == nil {
+			continue
+		}
+		if !plandiff.ShowWriteOnly(current, attrChange.Before, attrChange.After, attrChange.ReplacePaths.Matches() || change.ReplacePaths.Matches()) {
+			continue
+		}
+		current = collections.CompareActions(current, childChange.Action)
+		attributes[key] = *childChange
+	}`},
 	},
 }
 

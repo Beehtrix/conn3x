@@ -14,8 +14,9 @@ import "github.com/opentofu/opentofu/internal/plans"
 // (the value is kept out of state), so an in-place update can't tell a
 // set argument from an unset one. Showing every such argument is noise:
 // a pam_rule update that doesn't set validate still grew a validate
-// line. Create, delete and replace still show the argument, and a
-// replace forced by the argument still does.
+// line. Create, delete and replace still show the argument. replace is
+// true when this argument or the whole resource is being replaced, even
+// if the differ's current action is still Update.
 func ShowWriteOnly(action plans.Action, before, after any, replace bool) bool {
 	if replace {
 		return true
