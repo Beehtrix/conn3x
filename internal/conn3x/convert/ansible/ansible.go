@@ -893,7 +893,7 @@ func (c *converter) handler(cb *hclwrite.Body, h *yaml.Node, vars map[string]str
 					break
 				}
 				if includes := c.role.unfollowedValueChanges(nil, f, n, v); len(includes) > 0 {
-					reason = fmt.Sprintf("refers to %q, which an include_vars the converter doesn't follow (%s) can set to a different value, so its value on %s isn't known", n, joinAnd(includes), f.hosts())
+					reason = fmt.Sprintf("refers to %q, which an include_vars the converter doesn't follow (%s) can set to a different value, so its value isn't known until the play runs", n, joinAnd(includes))
 					break
 				}
 				fv[n] = v
@@ -1777,7 +1777,7 @@ func (c *converter) task(body *hclwrite.Body, node *yaml.Node, playBecome bool, 
 				if tmplOnly[n] && !c.role.gapTrusted(src) {
 					// An include_vars the converter doesn't follow, such as
 					// one with a when on a registered result, could set it.
-					reason = fmt.Sprintf("renders a template that reads %q, which an include_vars the converter doesn't follow can also set, so its value on %s isn't known", n, f.hosts())
+					reason = fmt.Sprintf("renders a template that reads %q, which an include_vars the converter doesn't follow can also set, so its value isn't known until the play runs", n)
 					break
 				}
 				if !tmplOnly[n] {
@@ -1786,7 +1786,7 @@ func (c *converter) task(body *hclwrite.Body, node *yaml.Node, playBecome bool, 
 						includes = append(includes, c.role.unfollowedValueChanges(node, f, n, v)...)
 					}
 					if len(includes) > 0 {
-						reason = fmt.Sprintf("refers to %q, which an include_vars the converter doesn't follow (%s) can set to a different value, so its value on %s isn't known", n, joinAnd(slices.Compact(includes)), f.hosts())
+						reason = fmt.Sprintf("refers to %q, which an include_vars the converter doesn't follow (%s) can set to a different value, so its value isn't known until the play runs", n, joinAnd(slices.Compact(includes)))
 						break
 					}
 				}

@@ -35,7 +35,16 @@ func TestFamilyArgUnfollowedIncludeSetsName(t *testing.T) {
 		main := string(res.Files["main.circuit.hcl"])
 		refused := false
 		for _, r := range res.Review {
-			refused = refused || (r.Task == "Install" && strings.Contains(r.Reason, "tasks/main.yml:3"))
+			if r.Task != "Install" || !strings.Contains(r.Reason, "tasks/main.yml:3") {
+				continue
+			}
+			if !strings.Contains(r.Reason, "isn't known until the play runs") {
+				t.Errorf("Install reason %q, want it to say the value isn't known until the play runs", r.Reason)
+			}
+			if strings.Contains(r.Reason, "Debian hosts") || strings.Contains(r.Reason, "Red Hat hosts") {
+				t.Errorf("Install reason %q names one OS family", r.Reason)
+			}
+			refused = true
 		}
 		if !refused || strings.Contains(main, `"apache2"`) {
 			t.Errorf("review %+v, want Install refused for the include_vars at tasks/main.yml:3:\n%s", res.Review, main)
@@ -104,7 +113,16 @@ func TestFamilyArgLiteralIncludeOnlyBlocksChangedValue(t *testing.T) {
 		}
 		refused := false
 		for _, review := range res.Review {
-			refused = refused || (review.Task == "Install" && strings.Contains(review.Reason, "tasks/main.yml:3"))
+			if review.Task != "Install" || !strings.Contains(review.Reason, "tasks/main.yml:3") {
+				continue
+			}
+			if !strings.Contains(review.Reason, "isn't known until the play runs") {
+				t.Errorf("Install reason %q, want it to say the value isn't known until the play runs", review.Reason)
+			}
+			if strings.Contains(review.Reason, "Debian hosts") || strings.Contains(review.Reason, "Red Hat hosts") {
+				t.Errorf("Install reason %q names one OS family", review.Reason)
+			}
+			refused = true
 		}
 		if !refused {
 			t.Errorf("review %+v, want Install refused for custom.yml", res.Review)
@@ -156,9 +174,16 @@ func TestHandlerChecksIncludesAfterNotifyingTask(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, review := range res.Review {
-		if review.Task == "Restart web" && strings.Contains(review.Reason, "tasks/main.yml:6") {
-			return
+		if review.Task != "Restart web" || !strings.Contains(review.Reason, "tasks/main.yml:6") {
+			continue
 		}
+		if !strings.Contains(review.Reason, "isn't known until the play runs") {
+			t.Errorf("handler reason %q, want it to say the value isn't known until the play runs", review.Reason)
+		}
+		if strings.Contains(review.Reason, "Debian hosts") || strings.Contains(review.Reason, "Red Hat hosts") {
+			t.Errorf("handler reason %q names one OS family", review.Reason)
+		}
+		return
 	}
 	t.Errorf("review %+v, want handler refused for the later include_vars", res.Review)
 }
